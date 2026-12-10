@@ -223,12 +223,290 @@ if (!empty($_SESSION['carrito'])) {
     </section>
 
 </main>
+<style>
+
+/* ==============================
+   FOOTER PREMIUM
+============================== */
+
+.footer {
+    background: #091B31;
+    color: #FFFFFF;
+    padding: 70px 7% 0;
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.footer *,
+.footer *::before,
+.footer *::after {
+    box-sizing: border-box;
+}
+
+.footer::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #C9A34A, #E5C77E, #C9A34A, transparent);
+}
+
+.footer-principal {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
+    gap: 45px;
+    padding-bottom: 55px;
+}
+
+.footer-marca {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.footer-logo {
+    display: inline-block;
+    margin-bottom: 15px;
+}
+
+.footer-logo img {
+    width: 150px;
+    height: 60px;
+    object-fit: contain;
+    display: block;
+    transform: scale(2.6);
+}
+
+.footer-marca p {
+    color: #B9C3D0;
+    font-size: 14px;
+    line-height: 1.8;
+    max-width: 300px;
+    margin: 15px 0 22px;
+}
+
+.footer-sello {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #E5C77E;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.footer-sello i,
+.footer-inferior span i {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    background: #C9A34A;
+    border-radius: 50%;
+}
+
+.footer-columna {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+}
+
+.footer-columna h3 {
+    color: #E5C77E;
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 10px;
+}
+
+.footer-columna a {
+    color: #B9C3D0;
+    text-decoration: none;
+    font-size: 14px;
+    transition: all .3s ease;
+}
+
+.footer-columna a:hover {
+    color: #E5C77E;
+    padding-left: 5px;
+}
+
+.footer-columna p {
+    color: #B9C3D0;
+    font-size: 14px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+.footer-whatsapp {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1px solid rgba(201, 163, 74, .5);
+    border-radius: 5px;
+    color: #E5C77E !important;
+    transition: all .3s ease;
+}
+
+.footer-whatsapp:hover {
+    background: #C9A34A;
+    color: #091B31 !important;
+    padding-left: 16px !important;
+}
+
+.whatsapp-icon {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    background: #25D366;
+    color: #FFFFFF;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+.footer-separador {
+    width: 100%;
+    height: 1px;
+    background: rgba(255, 255, 255, .12);
+}
+
+.footer-inferior {
+    min-height: 75px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.footer-inferior p {
+    color: #8F9BAB;
+    font-size: 12px;
+    margin: 0;
+}
+
+.footer-inferior span {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #E5C77E;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+/* TABLETS */
+
+@media (max-width: 1000px) {
+    .footer-principal {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 40px;
+    }
+}
+
+/* CELULARES */
+
+@media (max-width: 550px) {
+    .footer {
+        padding: 50px 7% 0;
+    }
+
+    .footer-principal {
+        grid-template-columns: 1fr;
+        gap: 35px;
+    }
+
+    .footer-inferior {
+        padding: 22px 0;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+</style>
 
 <footer class="footer">
 
-    <div class="footer-contenido">
+    <div class="footer-principal">
 
-        <span class="footer-linea"></span>
+        <div class="footer-marca">
+
+            <a href="index.php" class="footer-logo">
+                <img src="img/fondo-footer.png" alt="Logo de la tienda">
+            </a>
+
+            <p>
+                Calidad, elegancia y estilo en cada detalle.
+                Descubre nuestra colección y encuentra
+                aquello que estás buscando.
+            </p>
+
+            <span class="footer-sello">
+                <i></i>
+                CALIDAD EN CADA DETALLE
+            </span>
+
+        </div>
+
+        <div class="footer-columna">
+
+            <h3>Explora</h3>
+
+            <a href="index.php">Inicio</a>
+            <a href="#productos">Nuestros productos</a>
+
+            <?php foreach ($categorias as $categoria): ?>
+
+                <a href="#categoria-<?= $categoria['id'] ?>">
+                    <?= htmlspecialchars($categoria['nombre']) ?>
+                </a>
+
+            <?php endforeach; ?>
+
+        </div>
+
+        <div class="footer-columna">
+
+            <h3>Tu compra</h3>
+
+            <a href="carrito.php">Mi carrito</a>
+            <a href="#productos">Ver catálogo</a>
+
+
+
+        </div>
+
+        <div class="footer-columna footer-contacto">
+
+            <h3>Contáctanos</h3>
+
+            <p>Estamos para atenderte.</p>
+
+            <?php if (!empty($config['whatsapp'])): ?>
+
+                <a
+                    href="https://wa.me/<?= htmlspecialchars(preg_replace('/\D/', '', $config['whatsapp'])) ?>"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="footer-whatsapp"
+                >
+                    <span class="whatsapp-icon">W</span>
+                    Escríbenos por WhatsApp
+                </a>
+
+            <?php endif; ?>
+
+        </div>
+
+    </div>
+
+    <div class="footer-separador"></div>
+
+    <div class="footer-inferior">
 
         <p>
             © <?= date('Y') ?>
@@ -236,11 +514,15 @@ if (!empty($_SESSION['carrito'])) {
             Todos los derechos reservados.
         </p>
 
-        <span class="footer-linea"></span>
+        <span>
+            DISEÑADO CON DISTINCIÓN
+            <i></i>
+        </span>
 
     </div>
 
 </footer>
+
 
 <script src="js/script.js"></script>
 

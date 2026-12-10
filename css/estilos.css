@@ -577,36 +577,7 @@ button {
     font-size: 14px;
 }
 
-/* =========================================
-   FOOTER
-========================================= */
 
-.footer {
-    background: var(--azul-profundo);
-
-    padding: 35px 7%;
-
-    color: rgba(255,255,255,.7);
-}
-
-.footer-contenido {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 20px;
-}
-
-.footer p {
-    font-size: 11px;
-    letter-spacing: .5px;
-    text-align: center;
-}
-
-.footer-linea {
-    width: 35px;
-    height: 1px;
-    background: var(--dorado);
-}
 
 /* =========================================
    RESPONSIVE
@@ -738,9 +709,7 @@ button {
         font-size: 32px;
     }
 
-    .footer-contenido {
-        flex-direction: column;
-        gap: 12px;
-    }
+
 
 }
+
