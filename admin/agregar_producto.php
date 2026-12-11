@@ -260,21 +260,27 @@ principal.addEventListener("change", function () {
 
 // AGREGAR FOTOGRAFÍAS ADICIONALES
 fotos.addEventListener("change", function () {
+
     const nuevosArchivos = Array.from(this.files);
+
+    // Limpiar primero para permitir seleccionar nuevamente la misma foto
+    this.value = "";
 
     if (archivosAdicionales.length + nuevosArchivos.length > 3) {
         alert("Solo puedes agregar 3 fotografías adicionales como máximo.");
-        this.value = "";
+        sincronizarArchivos();
         return;
     }
 
-    archivosAdicionales = [...archivosAdicionales, ...nuevosArchivos];
+    archivosAdicionales = [
+        ...archivosAdicionales,
+        ...nuevosArchivos
+    ];
 
     actualizarVista();
 
+    // Sincronizar después de limpiar el input
     sincronizarArchivos();
-
-    this.value = "";
 });
 
 // ACTUALIZAR MINIATURAS

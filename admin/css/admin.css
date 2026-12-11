@@ -738,3 +738,28 @@ body {
     background: #922b21;
     transform: scale(1.1);
 }
+
+
+/* MENSAJES DE CATEGORÍAS */
+
+.mensaje-admin {
+    background: #edf7ed;
+    color: #27632a;
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin-bottom: 22px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* ESTADOS */
+
+.estado-producto.disponible {
+    background: #e5f5e9;
+    color: #24743a;
+}
+
+.estado-producto.oculto {
+    background: #eeeeee;
+    color: #666666;
+}

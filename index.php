@@ -50,6 +50,9 @@ if (!empty($_SESSION['carrito'])) {
 
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+
     <link rel="stylesheet" href="css/estilos.css">
 </head>
 
@@ -139,17 +142,43 @@ if (!empty($_SESSION['carrito'])) {
 
                         <?php if (!empty($producto['imagen_principal'])): ?>
 
-                            <img
-                                src="uploads/productos/<?= htmlspecialchars($producto['imagen_principal']) ?>"
-                                alt="<?= htmlspecialchars($producto['nombre']) ?>"
-                                loading="lazy"
-                            >
+                            <div class="producto-imagen-ampliar">
+
+    <img
+        src="uploads/productos/<?= htmlspecialchars($producto['imagen_principal']) ?>"
+        alt="<?= htmlspecialchars($producto['nombre']) ?>"
+        loading="lazy"
+    >
+
+    <button
+        type="button"
+        class="btn-ampliar-foto"
+        onclick="ampliarFoto(this)"
+        aria-label="Ampliar fotografía"
+    >
+        <svg xmlns="http://www.w3.org/2000/svg"
+             width="23"
+             height="23"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+
+            <circle cx="10.5" cy="10.5" r="6.5"/>
+            <path d="m16 16 5 5"/>
+            <path d="M10.5 7.5v6"/>
+            <path d="M7.5 10.5h6"/>
+
+        </svg>
+    </button>
+
+</div>
 
                         <?php else: ?>
 
-                            <div class="sin-imagen">
-                                <span>Imagen no disponible</span>
-                            </div>
+
 
                         <?php endif; ?>
 
@@ -169,40 +198,57 @@ if (!empty($_SESSION['carrito'])) {
                             <?= htmlspecialchars($producto['nombre']) ?>
                         </h3>
 
-                        <p class="producto-descripcion">
-                            <?= htmlspecialchars($producto['descripcion'] ?? '') ?>
-                        </p>
 
-                        <div class="producto-pie">
 
-                            <div class="precio">
-                                <small>Precio</small>
-                                <strong>
-                                    S/ <?= number_format($producto['precio_unidad'], 2) ?>
-                                </strong>
-                            </div>
+                        
+<div class="producto-pie">
 
-                            <form action="agregar_carrito.php" method="POST">
+    <div class="precio">
 
-                                <input
-                                    type="hidden"
-                                    name="producto_id"
-                                    value="<?= $producto['id'] ?>"
-                                >
+        <div class="precio-minorista">
+            <small>PRECIO MINORISTA</small>
+            <strong>
+                S/ <?= number_format($producto['precio_unidad'], 2) ?>
+            </strong>
+        </div>
 
-                                <input
-                                    type="hidden"
-                                    name="cantidad"
-                                    value="1"
-                                >
+        <div class="precio-mayorista">
+            <small>PRECIO POR MAYOR</small>
+            <strong>
+                S/ <?= number_format($producto['precio_mayor'], 2) ?>
+            </strong>
+            <span>Desde 3 unidades</span>
+        </div>
 
-                                <button type="submit" class="btn-agregar" aria-label="Agregar al carrito">
-                                    +
-                                </button>
+    </div>
 
-                            </form>
+    <a href="detalle.php?id=<?= (int)$producto['id'] ?>"
+       class="btn-detalles">
+        Ver más detalles
+    </a>
 
-                        </div>
+    <form action="agregar_carrito.php" method="POST">
+
+        <input
+            type="hidden"
+            name="producto_id"
+            value="<?= (int)$producto['id'] ?>"
+        >
+
+        <input
+            type="hidden"
+            name="cantidad"
+            value="1"
+        >
+
+        <button type="submit" class="btn-agregar">
+            Añadir al carrito
+        </button>
+
+    </form>
+
+</div>
+
 
                     </div>
 
@@ -427,6 +473,102 @@ if (!empty($_SESSION['carrito'])) {
         align-items: flex-start;
     }
 }
+/* CONTENEDOR DE IMAGEN */
+.producto-imagen {
+    position: relative;
+}
+
+.producto-imagen-ampliar {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+/* IMAGEN */
+.producto-imagen-ampliar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* BOTÓN LUPA */
+.btn-ampliar-foto {
+    position: absolute !important;
+    right: 12px !important;
+    bottom: 12px !important;
+    width: 45px !important;
+    height: 45px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: #102B50 !important;
+    color: #E5C77E !important;
+    border: 2px solid #C9A34A !important;
+    border-radius: 50% !important;
+    cursor: pointer !important;
+    z-index: 100 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+.btn-ampliar-foto svg {
+    width: 23px;
+    height: 23px;
+    display: block;
+}
+
+.btn-ampliar-foto:hover {
+    background: #C9A34A !important;
+    color: #102B50 !important;
+}
+
+/* VISOR */
+.visor-fotografia {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.95);
+    z-index: 999999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.visor-fotografia.activo {
+    display: flex;
+}
+
+.visor-fotografia img {
+    max-width: 95%;
+    max-height: 90vh;
+    object-fit: contain;
+}
+
+.cerrar-visor {
+    position: absolute;
+    top: 18px;
+    right: 22px;
+    width: 45px;
+    height: 45px;
+    border: none;
+    border-radius: 50%;
+    background: #C9A34A;
+    color: #102B50;
+    font-size: 32px;
+    cursor: pointer;
+    z-index: 1000000;
+}
+
+@media (max-width: 768px) {
+    .btn-ampliar-foto {
+        width: 42px !important;
+        height: 42px !important;
+        right: 10px !important;
+        bottom: 10px !important;
+    }
+}
 </style>
 
 <footer class="footer">
@@ -522,7 +664,58 @@ if (!empty($_SESSION['carrito'])) {
     </div>
 
 </footer>
+<!-- VISOR DE FOTOGRAFÍAS -->
+<div id="visor-fotografia" class="visor-fotografia">
 
+    <button
+        type="button"
+        class="cerrar-visor"
+        onclick="cerrarFoto()"
+    >
+        &times;
+    </button>
+
+    <img
+        id="imagen-ampliada"
+        src=""
+        alt="Fotografía ampliada"
+    >
+
+</div>
+
+<script>
+function ampliarFoto(boton) {
+    const imagen = boton.parentElement.querySelector("img");
+
+    document.getElementById("imagen-ampliada").src = imagen.src;
+
+    document.getElementById("visor-fotografia").classList.add("activo");
+
+    document.body.style.overflow = "hidden";
+}
+
+function cerrarFoto() {
+    document.getElementById("visor-fotografia").classList.remove("activo");
+
+    document.getElementById("imagen-ampliada").src = "";
+
+    document.body.style.overflow = "";
+}
+
+// Cerrar al presionar fuera de la imagen
+document.getElementById("visor-fotografia").addEventListener("click", function(e) {
+    if (e.target === this) {
+        cerrarFoto();
+    }
+});
+
+// Cerrar con ESC
+document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape") {
+        cerrarFoto();
+    }
+});
+</script>
 
 <script src="js/script.js"></script>
 
