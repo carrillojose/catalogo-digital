@@ -264,16 +264,50 @@ $config = $conexion->query(
 
             </div>
 
-            <?php if ((int)$producto["agotado"] === 0): ?>
+<?php if ((int)$producto["agotado"] === 0): ?>
 
-                <a
-                    href="agregar_carrito.php?id=<?= (int)$producto["id"] ?>"
-                    class="btn-detalle-carrito"
-                >
-                    Agregar al carrito
-                </a>
+    
+<form action="agregar_carrito.php"
+      method="POST"
+      class="form-agregar-carrito">
 
-            <?php else: ?>
+    <input type="hidden"
+           name="producto_id"
+           value="<?= (int)$producto["id"] ?>">
+
+    <div class="controles-compra">
+
+        <div class="selector-cantidad">
+
+            <button type="button"
+                    onclick="cambiarCantidad(this, -1)">
+                −
+            </button>
+
+            <input type="number"
+                   name="cantidad"
+                   value="1"
+                   min="1"
+                   max="99"
+                   class="cantidad-input">
+
+            <button type="button"
+                    onclick="cambiarCantidad(this, 1)">
+                +
+            </button>
+
+        </div>
+
+        <button type="submit" class="btn-detalle-carrito">
+            Agregar al carrito
+        </button>
+
+    </div>
+
+</form>
+
+
+<?php else: ?>
 
                 <button class="btn-detalle-agotado" disabled>
                     Producto agotado
@@ -308,6 +342,283 @@ $config = $conexion->query(
 
 </div>
 <style>
+
+/* =====================================
+   DETALLE - CANTIDAD + BOTÓN CARRITO
+===================================== */
+
+.detalle-pagina .detalle-informacion form.form-agregar-carrito {
+    display: block;
+    width: 100%;
+    margin-top: 25px;
+}
+
+.detalle-pagina .detalle-informacion .controles-compra {
+    display: grid;
+    grid-template-columns: 125px minmax(0, 1fr);
+    gap: 12px;
+    width: 100%;
+    align-items: stretch;
+}
+
+/* SELECTOR DE CANTIDAD */
+
+.detalle-pagina .detalle-informacion .selector-cantidad {
+    display: flex;
+    width: 125px;
+    height: 52px;
+    border: 1px solid #C9A34A;
+    border-radius: 5px;
+    overflow: hidden;
+    background: #FFFFFF;
+    box-sizing: border-box;
+}
+
+.detalle-pagina .detalle-informacion .selector-cantidad button {
+    width: 35px;
+    min-width: 35px;
+    height: 100%;
+    border: none;
+    background: #F4F5F7;
+    color: #102B50;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.detalle-pagina .detalle-informacion .selector-cantidad button:hover {
+    background: #E5C77E;
+}
+
+.detalle-pagina .detalle-informacion .cantidad-input {
+    width: 55px;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: #FFFFFF;
+    color: #102B50;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 600;
+    box-sizing: border-box;
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+.detalle-pagina .detalle-informacion .cantidad-input::-webkit-inner-spin-button,
+.detalle-pagina .detalle-informacion .cantidad-input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* BOTÓN AGREGAR */
+
+.detalle-pagina .detalle-informacion button.btn-detalle-carrito {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    height: 52px;
+    margin: 0;
+    padding: 10px;
+    border: 1px solid #102B50;
+    border-radius: 5px;
+    background: #102B50;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: .3s;
+}
+
+.detalle-pagina .detalle-informacion button.btn-detalle-carrito:hover {
+    background: #1C416B;
+    border-color: #C9A34A;
+}
+
+@media (max-width: 480px) {
+    .detalle-pagina .detalle-informacion .controles-compra {
+        grid-template-columns: 110px minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .detalle-pagina .detalle-informacion .selector-cantidad {
+        width: 110px;
+    }
+
+    .detalle-pagina .detalle-informacion button.btn-detalle-carrito {
+        font-size: 12px;
+    }
+}
+
+ 
+/* =================================
+   MODAL CARRITO - DISEÑO PREMIUM
+================================= */
+
+.modal-carrito {
+    position: fixed !important;
+    inset: 0;
+    background: rgba(5, 15, 30, 0.78);
+    backdrop-filter: blur(5px);
+    display: none !important;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 999999;
+}
+
+.modal-carrito.activo {
+    display: flex !important;
+}
+
+.modal-carrito-contenido {
+    position: relative;
+    width: 100%;
+    max-width: 430px;
+    background: #FFFFFF;
+    padding: 45px 35px 35px;
+    border-radius: 14px;
+    text-align: center;
+    border: 1px solid #E5C77E;
+    box-shadow: 0 20px 70px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+    animation: modalEntrada .35s ease;
+}
+
+.modal-carrito-contenido::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 6px;
+    background: linear-gradient(
+        90deg,
+        #102B50,
+        #C9A34A,
+        #E5C77E,
+        #102B50
+    );
+}
+
+.modal-carrito-cerrar {
+    position: absolute;
+    top: 12px;
+    right: 17px;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    background: #F4F5F7;
+    color: #102B50;
+    font-size: 25px;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.modal-carrito-cerrar:hover {
+    background: #102B50;
+    color: #FFFFFF;
+    transform: rotate(90deg);
+}
+
+.modal-carrito-icono {
+    width: 76px;
+    height: 76px;
+    margin: 0 auto 22px;
+    border-radius: 50%;
+    background: #102B50;
+    border: 3px solid #E5C77E;
+    color: #E5C77E;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 38px;
+    box-shadow: 0 5px 18px rgba(16, 43, 80, .2);
+}
+
+.modal-carrito-contenido h2 {
+    color: #102B50;
+    font-size: 25px;
+    font-weight: 700;
+    margin: 0 0 12px;
+}
+
+.modal-carrito-contenido p {
+    color: #666666;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0 0 28px;
+}
+
+.modal-carrito-botones {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.modal-continuar,
+.modal-ver-carrito {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .3s;
+    box-sizing: border-box;
+}
+
+.modal-continuar {
+    background: #102B50;
+    color: #FFFFFF;
+    border: 1px solid #102B50;
+}
+
+.modal-continuar:hover {
+    background: #1C416B;
+    border-color: #1C416B;
+}
+
+.modal-ver-carrito {
+    background: #FFFFFF;
+    color: #102B50;
+    border: 1px solid #C9A34A;
+}
+
+.modal-ver-carrito:hover {
+    background: #F9F5EA;
+}
+
+@keyframes modalEntrada {
+    from {
+        opacity: 0;
+        transform: translateY(25px) scale(.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (max-width: 480px) {
+    .modal-carrito-contenido {
+        padding: 42px 23px 27px;
+    }
+
+    .modal-carrito-contenido h2 {
+        font-size: 22px;
+    }
+}
+
+
     /* ICONO AMPLIAR IMAGEN PRINCIPAL */
 
 .imagen-principal-detalle {
@@ -442,9 +753,51 @@ $config = $conexion->query(
     }
 }
 </style>
+
+<div class="modal-carrito" id="modal-carrito">
+
+    <div class="modal-carrito-contenido">
+
+        <button type="button"
+                class="modal-carrito-cerrar"
+                onclick="cerrarModalCarrito()">
+            &times;
+        </button>
+
+        <div class="modal-carrito-icono">
+            ✓
+        </div>
+
+        <h2 id="modal-carrito-titulo">
+            ¡Producto añadido!
+        </h2>
+
+        <p id="modal-carrito-mensaje">
+            El producto se agregó correctamente a tu carrito.
+        </p>
+
+        <div class="modal-carrito-botones">
+
+            <button type="button"
+                    class="modal-continuar"
+                    onclick="cerrarModalCarrito()">
+                Continuar comprando
+            </button>
+
+            <a href="carrito.php" class="modal-ver-carrito">
+                Ver mi carrito
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
 </main>
 
 <script>
+    
 const imagenesDetalle = <?= json_encode(
     array_values($imagenes),
     JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP
@@ -552,6 +905,86 @@ document.addEventListener("keydown", function(e) {
         moverVisor(-1);
     }
 });
+
+
+document.querySelectorAll(".form-agregar-carrito").forEach(form => {
+
+    form.addEventListener("submit", async function(e) {
+
+        e.preventDefault();
+
+        const boton = form.querySelector("button[type='submit']");
+
+        boton.disabled = true;
+        boton.textContent = "Añadiendo...";
+
+        try {
+
+            const respuesta = await fetch(form.action, {
+                method: "POST",
+                body: new FormData(form),
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                }
+            });
+
+            const datos = await respuesta.json();
+
+            if (!respuesta.ok || !datos.success) {
+                throw new Error(datos.message || "No se pudo añadir el producto.");
+            }
+
+            document.getElementById("modal-carrito-titulo").textContent =
+                "¡Producto añadido!";
+
+            document.getElementById("modal-carrito-mensaje").textContent =
+                datos.message;
+
+            document.getElementById("modal-carrito").classList.add("activo");
+
+            document.body.style.overflow = "hidden";
+
+           const contador = document.querySelector(".carrito-contador");
+
+if (contador) {
+    contador.textContent = datos.cart_count;
+}
+
+        } catch (error) {
+
+            alert(error.message);
+
+        } finally {
+
+            boton.disabled = false;
+            boton.textContent = "Agregar al carrito";
+
+        }
+
+    });
+
+});
+
+function cerrarModalCarrito() {
+    document.getElementById("modal-carrito").classList.remove("activo");
+    document.body.style.overflow = "";
+}
+
+document.getElementById("modal-carrito").addEventListener("click", function(e) {
+    if (e.target === this) {
+        cerrarModalCarrito();
+    }
+});
+function cambiarCantidad(boton, cambio) {
+    const input = boton.closest(".selector-cantidad")
+                       .querySelector(".cantidad-input");
+
+    let cantidad = parseInt(input.value) || 1;
+
+    cantidad += cambio;
+
+    input.value = Math.max(1, Math.min(99, cantidad));
+}
 </script>
 
 </body>

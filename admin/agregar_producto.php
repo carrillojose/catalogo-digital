@@ -14,6 +14,14 @@ $categorias = $conexion->query("
     ORDER BY nombre ASC
 ")->fetchAll();
 
+$subcategorias = $conexion->query("
+    SELECT s.id, s.categoria_id, s.nombre
+    FROM subcategorias s
+    INNER JOIN categorias c ON c.id = s.categoria_id
+    WHERE s.estado = 1 AND c.estado = 1
+    ORDER BY s.nombre ASC
+")->fetchAll();
+
 if (empty($_SESSION["csrf_token"])) {
     $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
 }
@@ -91,19 +99,31 @@ unset($_SESSION["mensaje"]);
                 </div>
 
                 <div class="campo">
-                    <label>Categoría *</label>
+    <label>Categoría *</label>
 
-                    <select name="categoria_id" required>
-                        <option value="">Seleccionar categoría</option>
+    <select name="categoria_id" id="categoria_id" required>
+        <option value="">Seleccionar categoría</option>
 
-                        <?php foreach ($categorias as $categoria): ?>
-                            <option value="<?= (int)$categoria["id"] ?>">
-                                <?= htmlspecialchars($categoria["nombre"]) ?>
-                            </option>
-                        <?php endforeach; ?>
+        <?php foreach ($categorias as $categoria): ?>
+            <option value="<?= (int)$categoria["id"] ?>">
+                <?= htmlspecialchars($categoria["nombre"]) ?>
+            </option>
+        <?php endforeach; ?>
 
-                    </select>
-                </div>
+    </select>
+</div>
+
+<div class="campo">
+    <label>Subcategoría</label>
+
+    <select name="subcategoria_id" id="subcategoria_id" disabled>
+        <option value="">Primero selecciona una categoría</option>
+    </select>
+
+    <small class="ayuda-form">
+        Selecciona una categoría para ver sus subcategorías.
+    </small>
+</div>
 
                 <div class="campo campo-completo">
                     <label>Descripción</label>
@@ -327,6 +347,56 @@ function sincronizarArchivos() {
 
     fotos.files = dataTransfer.files;
 }
+
+// SUBCATEGORÍAS DEPENDIENTES DE LA CATEGORÍA
+
+const selectorCategoria = document.getElementById("categoria_id");
+const selectorSubcategoria = document.getElementById("subcategoria_id");
+
+const subcategoriasDisponibles = <?= json_encode(
+    $subcategorias,
+    JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP
+) ?>;
+
+selectorCategoria.addEventListener("change", function () {
+
+    const categoriaSeleccionada = this.value;
+
+    selectorSubcategoria.innerHTML = "";
+
+    if (!categoriaSeleccionada) {
+        selectorSubcategoria.disabled = true;
+        selectorSubcategoria.innerHTML =
+            '<option value="">Primero selecciona una categoría</option>';
+        return;
+    }
+
+    const filtradas = subcategoriasDisponibles.filter(function (subcategoria) {
+        return String(subcategoria.categoria_id) === String(categoriaSeleccionada);
+    });
+
+    if (filtradas.length === 0) {
+        selectorSubcategoria.disabled = true;
+        selectorSubcategoria.innerHTML =
+            '<option value="">No hay subcategorías disponibles</option>';
+        return;
+    }
+
+    selectorSubcategoria.disabled = false;
+
+    selectorSubcategoria.innerHTML =
+        '<option value="">Seleccionar subcategoría</option>';
+
+    filtradas.forEach(function (subcategoria) {
+
+        const opcion = document.createElement("option");
+
+        opcion.value = subcategoria.id;
+        opcion.textContent = subcategoria.nombre;
+
+        selectorSubcategoria.appendChild(opcion);
+    });
+});
 </script>
 
 </body>
